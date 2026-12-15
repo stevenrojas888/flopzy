@@ -34,3 +34,8 @@ Thumbs.db
 .idea/
 *.iml
 .vscode/
+
+
+# iOS build artifacts
+ios/build_manual.nosync/
+ios/build_ios/

@@ -126,6 +126,7 @@ class ViewController: UIViewController, WKNavigationDelegate, CLLocationManagerD
         }
 
         webConfiguration.userContentController.add(self, name: "Kie")
+        webConfiguration.setURLSchemeHandler(self, forURLScheme: "phphone")
 
         nativeWebView = WKWebView(frame: .zero)
         nativeWebView.isHidden = true
@@ -250,12 +251,12 @@ class ViewController: UIViewController, WKNavigationDelegate, CLLocationManagerD
         let indexHtmlPath = kieAppPath.appendingPathComponent("src/index.html").path
         if fileManager.fileExists(atPath: indexHtmlPath) {
             print("index.html detectado, arrancando en modo SPA Web")
-            if let url = URL(string: "http://127.0.0.1:8081/index.html") {
+            if let url = URL(string: "phphone://localhost/index.html") {
                 webView.load(URLRequest(url: url))
             }
         } else {
             print("Arrancando motor PHP por defecto")
-            if let url = URL(string: "http://127.0.0.1:8081/") {
+            if let url = URL(string: "phphone://localhost/") {
                 webView.load(URLRequest(url: url))
             }
         }
@@ -372,8 +373,20 @@ class ViewController: UIViewController, WKNavigationDelegate, CLLocationManagerD
         webServer.addDefaultHandler(forMethod: "GET", request: GCDWebServerRequest.self, processBlock: requestHandler)
         webServer.addDefaultHandler(forMethod: "POST", request: GCDWebServerRequest.self, processBlock: requestHandler)
         
-        webServer.start(withPort: 8081, bonjourName: nil)
-        print("🌍 Servidor local Phphone iniciado en http://127.0.0.1:8081")
+        let options: [String: Any] = [
+            GCDWebServerOption_Port: 8081,
+            GCDWebServerOption_BindToLocalhost: true
+        ]
+        var started = false
+        do {
+            try webServer.start(options: options)
+            started = true
+        } catch {
+            NSLog("❌ Error al iniciar GCDWebServer en 127.0.0.1:8081: \(error.localizedDescription)")
+        }
+        if started {
+            NSLog("🌍 Servidor local Phphone iniciado en http://127.0.0.1:8081")
+        }
     }
     
     private func handleWebServerRequest(_ request: GCDWebServerRequest, appPath: URL) -> GCDWebServerResponse {
@@ -1084,6 +1097,14 @@ class ViewController: UIViewController, WKNavigationDelegate, CLLocationManagerD
     }
 
     // --- 🌐 WKNavigationDelegate: Interceptar Enlaces Externos ---
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        NSLog("❌ Error de navegación provisional en WKWebView: \(error.localizedDescription)")
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        NSLog("❌ Error de navegación en WKWebView: \(error.localizedDescription)")
+    }
+
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = navigationAction.request.url else {
             decisionHandler(.allow)
@@ -1093,7 +1114,7 @@ class ViewController: UIViewController, WKNavigationDelegate, CLLocationManagerD
         let urlString = url.absoluteString
         
         // 1. Es nuestra app: Dejamos que el WebView lo cargue internamente
-        if urlString.hasPrefix("http://127.0.0.1") || urlString.hasPrefix("file://") {
+        if urlString.hasPrefix("phphone://") || urlString.hasPrefix("http://127.0.0.1") || urlString.hasPrefix("http://localhost") || urlString.hasPrefix("file://") {
             decisionHandler(.allow)
             return
         }
@@ -1420,4 +1441,88 @@ extension String {
 struct KieSecrets {
     static let isEncrypted = false
     static let aesKeyHex = ""
+}
+
+
+// MARK: - WKURLSchemeHandler (phphone://)
+extension ViewController: WKURLSchemeHandler {
+    func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {
+        guard let url = urlSchemeTask.request.url else {
+            urlSchemeTask.didFailWithError(NSError(domain: "PhphoneScheme", code: -1, userInfo: nil))
+            return
+        }
+
+        let fileManager = FileManager.default
+        let documentsPath = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first!
+        let kieAppPath = documentsPath.appendingPathComponent("kie_app")
+        let srcDir = kieAppPath.appendingPathComponent("src")
+
+        var path = url.path
+        if path.isEmpty || path == "/" {
+            if fileManager.fileExists(atPath: srcDir.appendingPathComponent("index.html").path) {
+                path = "/index.html"
+            } else {
+                path = "/index.php"
+            }
+        }
+
+        let relativePath = path.hasPrefix("/") ? String(path.dropFirst()) : path
+        let fileURL = srcDir.appendingPathComponent(relativePath)
+        let ext = fileURL.pathExtension.lowercased()
+
+        if ext == "php" || !fileManager.fileExists(atPath: fileURL.path) {
+            let method = urlSchemeTask.request.httpMethod ?? "GET"
+            let query = url.query.map { "?\($0)" } ?? ""
+            let absoluteUrl = "http://127.0.0.1:8081\(path)\(query)"
+            let responseStr = KieEngine.executePHPRequest(absoluteUrl, method: method, appPath: kieAppPath.path) ?? ""
+            let data = responseStr.data(using: .utf8) ?? Data()
+            let response = HTTPURLResponse(
+                url: url,
+                statusCode: 200,
+                httpVersion: "HTTP/1.1",
+                headerFields: ["Content-Type": "text/html; charset=utf-8"]
+            )!
+            urlSchemeTask.didReceive(response)
+            urlSchemeTask.didReceive(data)
+            urlSchemeTask.didFinish()
+            return
+        }
+
+        let mimeTypes: [String: String] = [
+            "html": "text/html; charset=utf-8",
+            "htm": "text/html; charset=utf-8",
+            "css": "text/css; charset=utf-8",
+            "js": "application/javascript; charset=utf-8",
+            "json": "application/json; charset=utf-8",
+            "png": "image/png",
+            "jpg": "image/jpeg",
+            "jpeg": "image/jpeg",
+            "gif": "image/gif",
+            "svg": "image/svg+xml",
+            "webp": "image/webp",
+            "ico": "image/x-icon",
+            "woff": "font/woff",
+            "woff2": "font/woff2",
+            "ttf": "font/ttf",
+            "mp3": "audio/mpeg",
+            "wav": "audio/wav",
+            "mp4": "video/mp4"
+        ]
+        let mimeType = mimeTypes[ext] ?? "application/octet-stream"
+        let data = (try? Data(contentsOf: fileURL)) ?? Data()
+        let response = HTTPURLResponse(
+            url: url,
+            statusCode: 200,
+            httpVersion: "HTTP/1.1",
+            headerFields: [
+                "Content-Type": mimeType,
+                "Content-Length": "\(data.count)"
+            ]
+        )!
+        urlSchemeTask.didReceive(response)
+        urlSchemeTask.didReceive(data)
+        urlSchemeTask.didFinish()
+    }
+
+    func webView(_ webView: WKWebView, stop urlSchemeTask: WKURLSchemeTask) {}
 }

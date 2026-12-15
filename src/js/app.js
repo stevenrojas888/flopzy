@@ -1412,20 +1412,35 @@ export class PokerApp extends LitElement {
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,0.05);padding:8px 10px;border-radius:10px;">
                             <span>${p.name}</span>
                             ${ld.is_admin ? html`
-                                <input
-                                    type="text"
-                                    inputmode="numeric"
-                                    .value=${Number(p.balance || 0).toLocaleString('en-US')}
-                                    @input=${(e) => {
-                                        const raw = e.target.value.replace(/\D/g, '');
-                                        e.target.value = raw ? Number(raw).toLocaleString('en-US') : '';
-                                    }}
-                                    @change=${(e) => {
-                                        const raw = e.target.value.replace(/\D/g, '');
-                                        this.assignChips(p.id, raw || '0', 'set');
-                                    }}
-                                    style="width:110px;padding:6px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0f172a;color:#34d399;font-weight:700;"
-                                />
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <input
+                                        type="text"
+                                        inputmode="numeric"
+                                        .value=${Number(p.balance || 0).toLocaleString('en-US')}
+                                        @input=${(e) => {
+                                            const raw = e.target.value.replace(/\D/g, '');
+                                            e.target.value = raw ? Number(raw).toLocaleString('en-US') : '';
+                                        }}
+                                        @change=${(e) => {
+                                            const raw = e.target.value.replace(/\D/g, '');
+                                            this.assignChips(p.id, raw || '0', 'set');
+                                        }}
+                                        @blur=${(e) => {
+                                            const raw = e.target.value.replace(/\D/g, '');
+                                            this.assignChips(p.id, raw || '0', 'set');
+                                        }}
+                                        style="width:100px;padding:6px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0f172a;color:#34d399;font-weight:700;"
+                                    />
+                                    <button
+                                        class="btn btn-secondary"
+                                        style="padding:6px 10px;font-size:0.85rem;"
+                                        @click=${(e) => {
+                                            const input = e.currentTarget.previousElementSibling;
+                                            const raw = (input?.value || '').replace(/\D/g, '');
+                                            this.assignChips(p.id, raw || '0', 'set');
+                                        }}
+                                    >✓</button>
+                                </div>
                             ` : html`<strong style="color:#34d399">${i18n.formatCurrency(p.balance, ld.currency)}</strong>`}
                         </div>
                     `)}
