@@ -1,0 +1,48 @@
+{
+  "app": {
+    "name": "Flopzy",
+    "subtitle": "Salón Social y Entrenador IA"
+  },
+  "nav": {
+    "lounge": "Salón",
+    "guayabita": "Guayabita",
+    "training": "Entrenamiento",
+    "options": "Opciones"
+  },
+  "lounge": {
+    "title": "Salón de Juegos",
+    "description": "Crea una mesa privada como Admin, asigna fichas en cualquier moneda e invita por enlace.",
+    "create_table": "Crear Mesa (Admin)",
+    "join_table": "Unirse con Enlace / Código",
+    "status": "Disponible en Fase 3 — Motor base listo para conectar."
+  },
+  "guayabita": {
+    "title": "La Guayabita",
+    "subtitle": "Dado Clásico y Bote",
+    "description": "Lanza el dado, apuesta contra el bote y configura las reglas familiares como Admin.",
+    "create_table": "Crear Mesa de Guayabita",
+    "status": "Disponible en Fase 3 — Comparte fichas y Admin del Salón."
+  },
+  "training": {
+    "title": "Entrenador con IA",
+    "description": "Practica contra asientos de IA usando tu propia API Key (BYOK) con tabla de probabilidades.",
+    "start_session": "Nueva Sesión de Entrenamiento",
+    "seats_label": "Asientos IA",
+    "status": "Disponible en Fase 2 — Historial SQLite listo."
+  },
+  "options": {
+    "title": "Opciones",
+    "subtitle": "Idioma, Tema y API Key",
+    "language": "Idioma",
+    "theme": "Tema",
+    "theme_dark": "Oscuro (Casino)",
+    "theme_light": "Claro",
+    "auto_detect": "Automático (Dispositivo)",
+    "currency": "Moneda por Defecto",
+    "ai_provider": "Proveedor de IA",
+    "api_key": "API Key de IA (BYOK)",
+    "api_key_placeholder": "sk-... (se guarda localmente en SQLite)",
+    "save": "Guardar Opciones",
+    "saved": "Opciones guardadas"
+  }
+}

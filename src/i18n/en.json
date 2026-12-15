@@ -1,0 +1,48 @@
+{
+  "app": {
+    "name": "Flopzy",
+    "subtitle": "Social Table & AI Trainer"
+  },
+  "nav": {
+    "lounge": "Lounge",
+    "guayabita": "Guayabita",
+    "training": "Training",
+    "options": "Options"
+  },
+  "lounge": {
+    "title": "Game Lounge",
+    "description": "Create a private table as Admin, assign chips in any currency, and invite friends via link.",
+    "create_table": "Create Table (Admin)",
+    "join_table": "Join via Link / Code",
+    "status": "Coming in Phase 3 — Core engine ready to connect."
+  },
+  "guayabita": {
+    "title": "La Guayabita",
+    "subtitle": "Classic Dice & Pot Game",
+    "description": "Roll the die, bet against the pot, and configure family rules as Admin.",
+    "create_table": "Create Guayabita Table",
+    "status": "Coming in Phase 3 — Shares Lounge chips & Admin."
+  },
+  "training": {
+    "title": "AI Trainer",
+    "description": "Practice 1-on-1 or multi-seat against AI using your own API key (BYOK) with probability tables.",
+    "start_session": "New Training Session",
+    "seats_label": "AI Seats",
+    "status": "Coming in Phase 2 — SQLite history ready."
+  },
+  "options": {
+    "title": "Options",
+    "subtitle": "Language, Theme & API Key",
+    "language": "Language",
+    "theme": "Theme",
+    "theme_dark": "Dark (Casino)",
+    "theme_light": "Light",
+    "auto_detect": "Auto (Device)",
+    "currency": "Default Currency",
+    "ai_provider": "AI Provider",
+    "api_key": "AI API Key (BYOK)",
+    "api_key_placeholder": "sk-... (stored locally in SQLite)",
+    "save": "Save Settings",
+    "saved": "Settings saved"
+  }
+}

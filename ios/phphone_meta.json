@@ -1,0 +1,12 @@
+{
+    "app_name": "Flopzy",
+    "package_name": "com.phphone.flopzy",
+    "version": "1.0.0",
+    "ios": {
+        "deployment_target": "15.0"
+    },
+    "android": {
+        "min_sdk": 24,
+        "target_sdk": 36
+    }
+}
