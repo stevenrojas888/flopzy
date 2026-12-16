@@ -53,7 +53,7 @@
 		A3942970A0A84D0F958F29D6 /* GCDWebServerHTTPStatusCodes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GCDWebServerHTTPStatusCodes.h; sourceTree = "<group>"; };
 		A4F023662EC0C4A3FD15F8B8 /* kie_engine.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = kie_engine.mm; sourceTree = "<group>"; };
 		A5D76099097E14BB6B1A693D /* GCDWebServer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = GCDWebServer.m; sourceTree = "<group>"; };
-		B51C3E838F07B39ACA23F187 /* Flopzy.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Flopzy.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B51C3E838F07B39ACA23F187 /* Flopzy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Flopzy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BEB8A0FF6FB148409CB1BEFB /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
 		C1935814B99CE3FD8F0E5019 /* GCDWebServerMultiPartFormRequest.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GCDWebServerMultiPartFormRequest.h; sourceTree = "<group>"; };
 		C57994899914435ED6C24B66 /* GCDWebServerResponse.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = GCDWebServerResponse.m; sourceTree = "<group>"; };
@@ -209,10 +209,8 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
-				TargetAttributes = {
-				};
 			};
-			buildConfigurationList = E5525602E8822373B4C6E3F2 /* Build configuration list for PBXProject "Flopzy" */;
+			buildConfigurationList = E5525602E8822373B4C6E3F2 /* Build configuration list for PBXProject "Phphone" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -294,7 +292,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = HJ4J5XCD3R;
 				ENABLE_BITCODE = NO;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
@@ -307,7 +308,7 @@
 					"$(SRCROOT)/build_ios/iphoneos-arm64/include/php/TSRM",
 				);
 				INFOPLIST_FILE = App/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -316,6 +317,7 @@
 					"$(SRCROOT)/build_ios/openssl-$(PLATFORM_NAME)-arm64/lib",
 					"$(SRCROOT)/build_ios/curl-$(PLATFORM_NAME)-arm64/lib",
 				);
+				MARKETING_VERSION = 1.0.0;
 				OTHER_LDFLAGS = (
 					"-lresolv",
 					"-lsqlite3",
@@ -325,6 +327,7 @@
 					"-lcurl",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.phphone.flopzy;
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = iphoneos;
 				SWIFT_OBJC_BRIDGING_HEADER = "App/Bridging-Header.h";
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -452,7 +455,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = HJ4J5XCD3R;
 				ENABLE_BITCODE = NO;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
@@ -465,7 +471,7 @@
 					"$(SRCROOT)/build_ios/iphoneos-arm64/include/php/TSRM",
 				);
 				INFOPLIST_FILE = App/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -474,6 +480,7 @@
 					"$(SRCROOT)/build_ios/openssl-$(PLATFORM_NAME)-arm64/lib",
 					"$(SRCROOT)/build_ios/curl-$(PLATFORM_NAME)-arm64/lib",
 				);
+				MARKETING_VERSION = 1.0.0;
 				OTHER_LDFLAGS = (
 					"-lresolv",
 					"-lsqlite3",
@@ -483,6 +490,7 @@
 					"-lcurl",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.phphone.flopzy;
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = iphoneos;
 				SWIFT_OBJC_BRIDGING_HEADER = "App/Bridging-Header.h";
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -501,7 +509,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		E5525602E8822373B4C6E3F2 /* Build configuration list for PBXProject "Flopzy" */ = {
+		E5525602E8822373B4C6E3F2 /* Build configuration list for PBXProject "Phphone" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				0D3A64E033DA4369D4F0ED3B /* Debug */,
