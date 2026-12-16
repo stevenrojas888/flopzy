@@ -42,11 +42,8 @@ export class PokerApp extends LitElement {
                 #070d14;
             color: #f1f5f9;
             position: relative;
-            overflow-x: hidden;
-            overflow-y: auto;
+            overflow: hidden;
             box-sizing: border-box;
-            padding-top: max(52px, env(safe-area-inset-top, 52px));
-            padding-bottom: max(20px, env(safe-area-inset-bottom, 24px));
         }
 
         :host([theme="light"]) {
@@ -294,24 +291,30 @@ export class PokerApp extends LitElement {
 
         main {
             flex: 1;
+            min-height: 0;
             overflow-y: auto;
-            padding: 16px 20px 28px;
+            padding: clamp(10px, 2dvh, 20px) clamp(14px, 3vw, 28px) max(24px, env(safe-area-inset-bottom, 24px));
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: flex-start;
             align-items: center;
             z-index: 1;
         }
 
+        main.table-view {
+            overflow: hidden;
+            padding: 4px clamp(8px, 2vw, 16px) max(8px, env(safe-area-inset-bottom, 8px));
+        }
+
         .card {
             width: 100%;
-            max-width: 340px;
+            max-width: clamp(320px, 88vw, 520px);
             background: linear-gradient(180deg, rgba(22, 35, 54, 0.92) 0%, rgba(12, 20, 32, 0.96) 100%);
             border: 1px solid rgba(16, 185, 129, 0.45);
             box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6), 0 0 24px rgba(16, 185, 129, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
             border-radius: 20px;
-            padding: 22px 20px;
-            margin-bottom: 16px;
+            padding: clamp(14px, 2.5dvh, 26px) clamp(14px, 3vw, 24px);
+            margin-bottom: clamp(10px, 1.8dvh, 18px);
         }
 
         .card h2 {
@@ -2153,6 +2156,7 @@ export class PokerApp extends LitElement {
                         .gameState=${this.trainingState}
                         .viewerSeat=${0}
                         .currency=${this.settings.currency}
+                        .isAdmin=${true}
                         @poker-action=${this.sendTrainingAction}
                         @next-hand=${this.nextHand}>
                     </poker-table>
@@ -2370,7 +2374,7 @@ export class PokerApp extends LitElement {
                             ` : ''}
                         </div>
                     </div>
-                    <main>
+                    <main class="${this.activeTab === 'training' || this.activeTab === 'lounge' ? 'table-view' : ''}">
                         ${this.activeTab === 'lounge' ? this.renderLounge() : ''}
                         ${this.activeTab === 'guayabita' ? this.renderGuayabita() : ''}
                         ${this.activeTab === 'training' ? this.renderTraining() : ''}

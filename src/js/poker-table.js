@@ -24,7 +24,8 @@ export class PokerTable extends LitElement {
         :host {
             display: flex;
             flex-direction: column;
-            height: 100%;
+            flex: 1;
+            min-height: 0;
             width: 100%;
             justify-content: space-between;
             gap: 10px;
@@ -35,9 +36,9 @@ export class PokerTable extends LitElement {
         .table-arena {
             position: relative;
             flex: 1;
+            min-height: 0;
             width: 100%;
-            max-width: 400px;
-            min-height: 340px;
+            max-width: clamp(320px, 92vw, 560px);
             margin: 0 auto;
             display: flex;
             align-items: center;
@@ -499,8 +500,23 @@ export class PokerTable extends LitElement {
             font-weight: 800;
             letter-spacing: 0.04em;
             white-space: nowrap;
+            max-width: clamp(90px, 28vw, 160px);
+            overflow: hidden;
+            text-overflow: ellipsis;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
             z-index: 5;
+        }
+
+        .tv-badge.align-left {
+            left: 0;
+            right: auto;
+            transform: none;
+        }
+
+        .tv-badge.align-right {
+            right: 0;
+            left: auto;
+            transform: none;
         }
 
         .tv-bet {
@@ -873,10 +889,14 @@ export class PokerTable extends LitElement {
                     const seatIdx = seats.indexOf(op);
                     const isTurn = st.turn === seatIdx && st.stage !== 'showdown';
                     const isWinner = st.stage === 'showdown' && (st.winners || []).some((w) => w.seat === seatIdx);
+                    const seatPosStyle = this._seatPos(opIdx, opponents.length);
+                    const leftMatch = seatPosStyle.match(/left:\s*([\d.]+)%/);
+                    const leftPct = leftMatch ? parseFloat(leftMatch[1]) : 50;
+                    const badgeAlign = leftPct > 62 ? 'align-right' : (leftPct < 38 ? 'align-left' : '');
                     return html`
                         <div
                             class="seat-box ${isTurn ? 'active' : ''} ${op.folded ? 'folded' : ''} ${isWinner ? 'winner' : ''}"
-                            style=${this._seatPos(opIdx, opponents.length)}
+                            style=${seatPosStyle}
                             @click=${() => { this.selectedSeat = op; }}>
                             ${(() => {
                                 const connClass = op.connected === false || op.connection === 'offline'
@@ -891,11 +911,11 @@ export class PokerTable extends LitElement {
                                     title=${op.ai_source === 'ai' ? 'IA (LLM)' : (op.ai_source === 'local' ? 'Motor local' : 'IA pendiente')}></span>
                             ` : ''}
                             ${isWinner
-                                ? html`<div class="tv-badge tv-winner">${(st.winners || []).length > 1 ? `🤝 ${i18n.lang === 'es' ? 'EMPATE' : 'SPLIT'}` : `🏆 ${i18n.lang === 'es' ? 'GANADOR' : 'WINNER'}`}</div>`
+                                ? html`<div class="tv-badge tv-winner ${badgeAlign}">${(st.winners || []).length > 1 ? `🤝 ${i18n.lang === 'es' ? 'EMPATE' : 'SPLIT'}` : `🏆 ${i18n.lang === 'es' ? 'GANADOR' : 'WINNER'}`}</div>`
                                 : (op.all_in && !op.folded
-                                    ? html`<div class="tv-badge tv-allin">ALL-IN</div>`
+                                    ? html`<div class="tv-badge tv-allin ${badgeAlign}">ALL-IN</div>`
                                     : (op.bet > 0 && !op.folded
-                                        ? html`<div class="tv-badge tv-bet">${i18n.formatCurrency(op.bet, this.currency)}</div>`
+                                        ? html`<div class="tv-badge tv-bet ${badgeAlign}">${i18n.formatCurrency(op.bet, this.currency)}</div>`
                                         : ''))}
                             ${(() => {
                                 const count = seats.length;
@@ -1101,6 +1121,15 @@ export class PokerTable extends LitElement {
                             return '';
                         })()}${hero.name}</span>
                         <span style="color:#34d399">${i18n.formatCurrency(hero.chips, this.currency)}</span>
+                        ${st.stage === 'showdown' && this.isAdmin ? html`
+                            <button
+                                class="act-btn act-raise"
+                                title=${i18n.lang === 'es' ? 'Siguiente Mano' : 'Next Hand'}
+                                style="width:34px;height:34px;min-width:34px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.95rem;margin-left:6px;box-shadow:0 0 12px rgba(16,185,129,0.5);"
+                                @click=${() => {
+                                    this.dispatchEvent(new CustomEvent('next-hand', { bubbles: true, composed: true }));
+                                }}>▶</button>
+                        ` : ''}
                     </div>
                     ${isHeroTurn ? html`
                         <div class="hero-timer-row">
@@ -1130,15 +1159,7 @@ export class PokerTable extends LitElement {
                             ` : ''}
                         </div>
                     ` : ''}
-                    ${st.stage === 'showdown' ? (this.isAdmin ? html`
-                        <div style="width:100%;max-width:360px;">
-                            <button class="act-btn act-raise" style="width:100%;padding:12px;" @click=${() => {
-                                this.dispatchEvent(new CustomEvent('next-hand', { bubbles: true, composed: true }));
-                            }}>
-                                ${i18n.lang === 'es' ? 'Siguiente Mano ▶' : 'Next Hand ▶'}
-                            </button>
-                        </div>
-                    ` : '') : html`
+                    ${st.stage === 'showdown' ? '' : html`
                         <div class="controls">
                             <button class="act-btn act-fold" ?disabled=${!isHeroTurn} @click=${() => this._emitAction('fold')}>Fold</button>
                             <button class="act-btn act-check" ?disabled=${!isHeroTurn} @click=${() => this._emitAction(toCall > 0 ? 'call' : 'check')}>
