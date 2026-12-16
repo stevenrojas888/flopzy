@@ -17,11 +17,16 @@ class Database
         }
 
         $dataDir = __DIR__;
-        if (!is_writable(__DIR__)) {
+        $existingDb = $dataDir . '/pokermaster.sqlite';
+        $canWriteLocal = is_writable($dataDir) && (!file_exists($existingDb) || is_writable($existingDb));
+
+        if (!$canWriteLocal) {
             $temp = rtrim(sys_get_temp_dir(), '/\\');
             if (strpos($temp, 'cache') !== false) {
+                // Android: /data/user/0/<pkg>/cache -> /data/user/0/<pkg>/files/app_data
                 $dataDir = dirname($temp) . '/files/app_data';
             } else {
+                // iOS: .../tmp -> .../Documents/app_data
                 $dataDir = dirname($temp) . '/Documents/app_data';
             }
         }

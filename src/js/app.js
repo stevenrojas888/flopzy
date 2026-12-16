@@ -251,12 +251,16 @@ export class PokerApp extends LitElement {
         }
 
         .topbar {
-            padding: calc(env(safe-area-inset-top, 20px) + 12px) 20px 8px;
+            position: sticky;
+            top: 0;
+            padding: calc(env(safe-area-inset-top, 20px) + 12px) 20px 10px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: transparent;
-            z-index: 2;
+            background: rgba(8, 15, 26, 0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 50;
         }
 
         .back-btn {
@@ -2110,9 +2114,6 @@ export class PokerApp extends LitElement {
                         <button class="back-btn" style="padding:6px 10px;font-size:0.75rem;" @click=${() => { this.showOddsModal = !this.showOddsModal; }}>
                             📊 ${odds.win_pct}% (${odds.tier})
                         </button>
-                        <button class="back-btn" style="padding:6px 10px;font-size:0.75rem;" @click=${() => { this.muted = !this.muted; sound.muted = this.muted; }}>
-                            ${this.muted ? '🔇' : '🔊'}
-                        </button>
                     </div>
 
                     ${this.showOddsModal ? html`
@@ -2325,8 +2326,6 @@ export class PokerApp extends LitElement {
                         </div>
                     </div>
                 </div>
-
-                <span class="lang-badge">${i18n.lang}</span>
             </div>
         `;
     }
@@ -2364,7 +2363,6 @@ export class PokerApp extends LitElement {
                                     🛑 ${i18n.lang === 'es' ? 'Terminar sala' : 'Close Table'}
                                 </button>
                             ` : ''}
-                            <span class="lang-badge">${i18n.lang}</span>
                             ${this.activeTab === 'training' && this.trainingState ? html`
                                 <button class="back-btn" style="padding:5px 10px;font-size:0.75rem;" @click=${this.resetTraining}>
                                     🔄 ${i18n.lang === 'es' ? 'Reiniciar' : 'Reset'}
