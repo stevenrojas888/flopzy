@@ -1285,7 +1285,7 @@ export class PokerApp extends LitElement {
             if (st.mode === 'guayabita') {
                 const seats = st.game?.seats || [];
                 return html`
-                    <div style="width:100%;max-width:420px;display:flex;flex-direction:column;gap:8px;position:relative;">
+                    <div style="width:100%;max-width:clamp(340px, 94vw, 760px);display:flex;flex-direction:column;gap:8px;position:relative;">
                         ${ld.is_admin ? html`
                             <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
                                 <button class="back-btn" style="padding:5px 10px;font-size:0.75rem;" @click=${() => this._toggleTimerPause()}>
@@ -1339,7 +1339,7 @@ export class PokerApp extends LitElement {
                 `;
             }
             return html`
-                <div style="width:100%;max-width:420px;display:flex;flex-direction:column;gap:8px;height:100%;position:relative;">
+                <div style="width:100%;max-width:clamp(340px, 94vw, 760px);display:flex;flex-direction:column;gap:8px;height:100%;position:relative;">
                     ${ld.is_admin ? html`
                         <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
                             <button class="back-btn" style="padding:6px 10px;font-size:0.75rem;" @click=${() => this._toggleTimerPause()}>
@@ -2112,7 +2112,7 @@ export class PokerApp extends LitElement {
             const winners = this.trainingState.winners || [];
 
             return html`
-                <div style="width:100%;max-width:420px;display:flex;flex-direction:column;gap:8px;height:100%;position:relative;">
+                <div style="width:100%;max-width:clamp(340px, 94vw, 760px);display:flex;flex-direction:column;gap:8px;height:100%;position:relative;">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                         <button class="back-btn" style="padding:6px 10px;font-size:0.75rem;" @click=${() => { this.showOddsModal = !this.showOddsModal; }}>
                             📊 ${odds.win_pct}% (${odds.tier})

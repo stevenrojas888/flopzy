@@ -38,7 +38,7 @@ export class PokerTable extends LitElement {
             flex: 1;
             min-height: 0;
             width: 100%;
-            max-width: clamp(320px, 92vw, 560px);
+            max-width: clamp(320px, 92vw, 740px);
             margin: 0 auto;
             display: flex;
             align-items: center;

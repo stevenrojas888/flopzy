@@ -21,6 +21,7 @@ targets:
       base:
         INFOPLIST_FILE: App/Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: com.phphone.flopzy
+        TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_OBJC_BRIDGING_HEADER: App/Bridging-Header.h
         HEADER_SEARCH_PATHS: 
           - "$(SRCROOT)/build_ios/iphoneos-arm64/include/php"
