@@ -197,17 +197,29 @@ export class RtcLounge {
             this._pollTimer = null;
         }
         for (const p of this.peers.values()) {
-            try { p.dc?.close(); } catch (_) {}
-            try { p.pc?.close(); } catch (_) {}
+            try {
+                if (p.dc) { p.dc.onopen = null; p.dc.onclose = null; p.dc.onmessage = null; p.dc.close(); }
+            } catch (_) {}
+            try {
+                if (p.pc) { p.pc.oniceconnectionstatechange = null; p.pc.ondatachannel = null; p.pc.close(); }
+            } catch (_) {}
         }
         this.peers.clear();
         this._seenGuests.clear();
         if (this.hostDc) {
-            try { this.hostDc.close(); } catch (_) {}
+            try {
+                this.hostDc.onopen = null;
+                this.hostDc.onclose = null;
+                this.hostDc.onmessage = null;
+                this.hostDc.close();
+            } catch (_) {}
             this.hostDc = null;
         }
         if (this.hostPc) {
-            try { this.hostPc.close(); } catch (_) {}
+            try {
+                this.hostPc.oniceconnectionstatechange = null;
+                this.hostPc.close();
+            } catch (_) {}
             this.hostPc = null;
         }
         this.role = null;
