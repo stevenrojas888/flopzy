@@ -233,6 +233,12 @@ function handleLoungeRequest(): array
         $state['game'] = $g->getState();
         $pdo->prepare('UPDATE tables SET state_json = :st WHERE id = :id')
             ->execute([':st' => json_encode($state), ':id' => $tableId]);
+        $updBal = $pdo->prepare('UPDATE players SET balance = :bal WHERE id = :pid AND table_id = :tid');
+        foreach ($state['game']['seats'] ?? [] as $s) {
+            if (isset($s['id'])) {
+                $updBal->execute([':bal' => (float) ($s['chips'] ?? 0), ':pid' => $s['id'], ':tid' => $tableId]);
+            }
+        }
     }
 
     if ($cmd === 'request_refill') {
