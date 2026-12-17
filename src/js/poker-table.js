@@ -439,7 +439,7 @@ export class PokerTable extends LitElement {
             position: absolute;
             inset: 0;
             z-index: 20;
-            background: rgba(7, 13, 20, 0.78);
+            background: transparent;
             display: flex;
             align-items: center;
             justify-content: center;

@@ -1432,6 +1432,7 @@ export class PokerApp extends LitElement {
                         .isAdmin=${ld.is_admin}
                         .timerPaused=${this.timerPaused}
                         @admin-refill=${(e) => this.assignChips(e.detail.playerId, e.detail.amount)}
+                        @next-hand=${this.startLoungeGame}
                         @poker-action=${(e) => this.sendLoungeAction(e.detail.action, e.detail.amount)}>
                     </poker-table>
                 </div>
