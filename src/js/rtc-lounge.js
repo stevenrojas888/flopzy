@@ -2,11 +2,26 @@ const SIGNAL_BASE = 'https://pokermaster-signal-default-rtdb.firebaseio.com/room
 const ICE_CONFIG = {
     iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' }
+        { urls: 'stun:stun1.l.google.com:19302' },
+        {
+            urls: 'turn:openrelay.metered.ca:80',
+            username: 'openrelayproject',
+            credential: 'openrelayproject'
+        },
+        {
+            urls: 'turn:openrelay.metered.ca:443',
+            username: 'openrelayproject',
+            credential: 'openrelayproject'
+        },
+        {
+            urls: 'turn:openrelay.metered.ca:443?transport=tcp',
+            username: 'openrelayproject',
+            credential: 'openrelayproject'
+        }
     ]
 };
 
-function waitIceComplete(pc, timeoutMs = 1500) {
+function waitIceComplete(pc, timeoutMs = 4000) {
     return new Promise((resolve) => {
         if (pc.iceGatheringState === 'complete') {
             resolve();
@@ -112,6 +127,11 @@ export class RtcLounge {
         };
         dc.onclose = () => {
             if (onStatusChange) onStatusChange('disconnected');
+        };
+        pc.oniceconnectionstatechange = () => {
+            if (pc.iceConnectionState === 'failed' && onStatusChange) {
+                onStatusChange('failed');
+            }
         };
         dc.onmessage = (ev) => {
             try {

@@ -22,6 +22,8 @@ export class PokerApp extends LitElement {
         loungeData: { type: Object },
         loungeName: { type: String },
         loungeCode: { type: String },
+        joiningTable: { type: Boolean },
+        joinError: { type: String },
         loungeSmallBlind: { type: Number },
         loungeBigBlind: { type: Number },
         loungeAnte: { type: Number },
@@ -435,6 +437,8 @@ export class PokerApp extends LitElement {
         this.loungeData = null;
         this.loungeName = '';
         this.loungeCode = '';
+        this.joiningTable = false;
+        this.joinError = '';
         this.loungeSmallBlind = 10;
         this.loungeBigBlind = 20;
         this.loungeAnte = 0;
@@ -895,6 +899,8 @@ export class PokerApp extends LitElement {
         if (!(this.settings.username || '').trim()) return;
         const code = (this.loungeCode || '').trim().toUpperCase();
         if (!code) return;
+        this.joiningTable = true;
+        this.joinError = '';
         const savedPid = localStorage.getItem('pm_table_' + code) || '';
         const recent = this._getRecentTables().find((t) => t.table_id === code);
         if (recent?.is_admin && recent.admin_token) {
@@ -906,6 +912,7 @@ export class PokerApp extends LitElement {
                 name: this.loungeName || this.settings.username || 'Admin'
             });
             if (data?.ok && data.is_admin) {
+                this.joiningTable = false;
                 rtcLounge.createRoom(
                     data.table_id,
                     async (guestId, msg) => {
@@ -917,7 +924,7 @@ export class PokerApp extends LitElement {
                             const jRes = await fetch('api/lounge.php?data=' + encodeURIComponent(JSON.stringify({
                                 cmd: 'join',
                                 table_id: tid,
-                                name: msg.playerName || 'Player',
+                                name: msg.playerName || msg.name || 'Player',
                                 player_id: msg.player_id || ''
                             })));
                             const jData = await jRes.json();
@@ -958,6 +965,8 @@ export class PokerApp extends LitElement {
                             data.player_id = seats[idx].id;
                         }
                     }
+                    this.joiningTable = false;
+                    this.joinError = '';
                     this.loungeData = data;
                 } else if (msg?.type === 'game_ended') {
                     if (this.loungeData && Array.isArray(msg.players)) {
@@ -990,7 +999,16 @@ export class PokerApp extends LitElement {
             },
             (status) => {
                 if (status === 'connected') {
-                    rtcLounge.sendToHost({ type: 'sync_req', player_id: savedPid, name: this.loungeName || this.settings.username || 'Player' });
+                    rtcLounge.sendToHost({
+                        type: 'sync_req',
+                        player_id: savedPid,
+                        playerName: this.loungeName || this.settings.username || 'Player'
+                    });
+                } else if (status === 'failed' || (status === 'disconnected' && !this.loungeData)) {
+                    this.joiningTable = false;
+                    this.joinError = i18n.lang === 'es'
+                        ? 'No se pudo conectar con la sala. Verifica que el anfitrión esté conectado.'
+                        : 'Could not connect to the table. Make sure the host is online.';
                 }
             }
         );
@@ -1513,8 +1531,18 @@ export class PokerApp extends LitElement {
                 <div class="actions">
                     <button class="secondary" ?disabled=${!(this.settings.username || '').trim()} @click=${this.joinTable}>${i18n.t('lounge.join_table')}</button>
                 </div>
+                ${this.joiningTable ? html`
+                    <div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(59,130,246,0.16);border:1px solid rgba(59,130,246,0.4);color:#93c5fd;font-size:0.85rem;font-weight:600;text-align:center;">
+                        ⏳ ${i18n.lang === 'es' ? 'Intentando unirse a la partida...' : 'Joining table...'}
+                    </div>
+                ` : ''}
+                ${this.joinError ? html`
+                    <div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.4);color:#fca5a5;font-size:0.84rem;text-align:center;">
+                        ${this.joinError}
+                    </div>
+                ` : ''}
                 ${(() => {
-                    const recents = this._getRecentTables();
+                    const recents = this._getRecentTables().filter((t) => t.mode !== 'guayabita');
                     if (!recents.length) return '';
                     return html`
                         <div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.1);">
@@ -1586,8 +1614,18 @@ export class PokerApp extends LitElement {
                 <div class="actions">
                     <button class="secondary" ?disabled=${!(this.settings.username || '').trim()} @click=${this.joinTable}>${i18n.t('lounge.join_table')}</button>
                 </div>
+                ${this.joiningTable ? html`
+                    <div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(59,130,246,0.16);border:1px solid rgba(59,130,246,0.4);color:#93c5fd;font-size:0.85rem;font-weight:600;text-align:center;">
+                        ⏳ ${i18n.lang === 'es' ? 'Intentando unirse a la partida...' : 'Joining table...'}
+                    </div>
+                ` : ''}
+                ${this.joinError ? html`
+                    <div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.4);color:#fca5a5;font-size:0.84rem;text-align:center;">
+                        ${this.joinError}
+                    </div>
+                ` : ''}
                 ${(() => {
-                    const recents = this._getRecentTables();
+                    const recents = this._getRecentTables().filter((t) => t.mode === 'guayabita');
                     if (!recents.length) return '';
                     return html`
                         <div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.1);">
@@ -1646,6 +1684,8 @@ export class PokerApp extends LitElement {
     _resetLoungeSession() {
         this.loungeData = null;
         this.loungeCode = '';
+        this.joiningTable = false;
+        this.joinError = '';
         localStorage.removeItem('pm_active_session');
         if (this._loungePollTimer) {
             clearInterval(this._loungePollTimer);
@@ -1775,6 +1815,8 @@ export class PokerApp extends LitElement {
         this.loungeData = null;
         this.loungeName = '';
         this.loungeCode = '';
+        this.joiningTable = false;
+        this.joinError = '';
         this.loungeSmallBlind = 10;
         this.loungeBigBlind = 20;
         this.loungeAnte = 0;
@@ -2013,6 +2055,8 @@ export class PokerApp extends LitElement {
         this.loungeData = null;
         this.loungeName = '';
         this.loungeCode = '';
+        this.joiningTable = false;
+        this.joinError = '';
         this.loungeSmallBlind = 10;
         this.loungeBigBlind = 20;
         this.loungeAnte = 0;

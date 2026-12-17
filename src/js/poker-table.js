@@ -967,7 +967,7 @@ export class PokerTable extends LitElement {
                             ${(st.ante || 0) > 0 ? html`<span class="blinds-legend-item"><span class="blind-chip-inline ante"></span>Ante ${i18n.formatCurrency(st.ante, this.currency)}</span>` : ''}
                         </div>
                     ` : ''}
-                    <div class="pot-badge">POT: ${i18n.formatCurrency(st.pot || 0, this.currency)}</div>
+                    <div class="pot-badge">${i18n.lang === 'es' ? 'BOTE' : 'POT'}: ${i18n.formatCurrency(st.pot || 0, this.currency)}</div>
                     ${(() => {
                         const levels = [...new Set(seats.map((s) => Number(s.total_bet || 0)).filter((v) => v > 0))].sort((a, b) => a - b);
                         if (levels.length < 2) return '';
@@ -986,7 +986,7 @@ export class PokerTable extends LitElement {
                         }
                         if (pots.length < 2) return '';
                         return html`<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-size:0.65rem;color:#cbd5e1;margin-top:-2px;">
-                            ${pots.map((p, idx) => html`<span style="background:rgba(15,23,42,0.75);padding:2px 6px;border-radius:6px;border:1px solid rgba(255,255,255,0.12);">${idx === 0 ? 'MAIN' : `SIDE ${idx}`}: ${i18n.formatCurrency(p, this.currency)}</span>`)}
+                            ${pots.map((p, idx) => html`<span style="background:rgba(15,23,42,0.75);padding:2px 6px;border-radius:6px;border:1px solid rgba(255,255,255,0.12);">${idx === 0 ? (i18n.lang === 'es' ? 'PRINCIPAL' : 'MAIN') : `${i18n.lang === 'es' ? 'SECUNDARIO' : 'SIDE'} ${idx}`}: ${i18n.formatCurrency(p, this.currency)}</span>`)}
                         </div>`;
                     })()}
                     <div class="community">
@@ -1051,11 +1051,11 @@ export class PokerTable extends LitElement {
                                 <span>${this.selectedSeat.name}</span>
                                 <button class="seat-modal-close" @click=${() => { this.selectedSeat = null; }}>✕</button>
                             </div>
-                            <div>Fichas: <strong style="color:#34d399">${i18n.formatCurrency(this.selectedSeat.chips, this.currency)}</strong></div>
-                            <div style="margin-top:4px;">Apuesta actual: <strong style="color:#fbbf24">${i18n.formatCurrency(this.selectedSeat.bet || 0, this.currency)}</strong></div>
-                            <div style="margin-top:4px;">Total en mano: <strong>${i18n.formatCurrency(this.selectedSeat.total_bet || 0, this.currency)}</strong></div>
+                            <div>${i18n.lang === 'es' ? 'Fichas' : 'Chips'}: <strong style="color:#34d399">${i18n.formatCurrency(this.selectedSeat.chips, this.currency)}</strong></div>
+                            <div style="margin-top:4px;">${i18n.lang === 'es' ? 'Apuesta actual' : 'Current bet'}: <strong style="color:#fbbf24">${i18n.formatCurrency(this.selectedSeat.bet || 0, this.currency)}</strong></div>
+                            <div style="margin-top:4px;">${i18n.lang === 'es' ? 'Total en mano' : 'Total in hand'}: <strong>${i18n.formatCurrency(this.selectedSeat.total_bet || 0, this.currency)}</strong></div>
                             <div style="margin-top:6px;color:#94a3b8;">
-                                Estado: ${this.selectedSeat.folded ? 'Folded' : this.selectedSeat.all_in ? 'All-In' : 'Activo'}
+                                ${i18n.lang === 'es' ? 'Estado' : 'Status'}: ${this.selectedSeat.folded ? (i18n.lang === 'es' ? 'Retirado' : 'Folded') : this.selectedSeat.all_in ? 'All-In' : (i18n.lang === 'es' ? 'Activo' : 'Active')}
                             </div>
                             ${this.isAdmin ? html`
                                 <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.12);display:flex;gap:6px;align-items:center;">
@@ -1076,7 +1076,7 @@ export class PokerTable extends LitElement {
                                             }));
                                             this.selectedSeat = null;
                                         }
-                                    }}>+ Refill</button>
+                                    }}>${i18n.lang === 'es' ? '+ Recargar' : '+ Refill'}</button>
                                 </div>
                             ` : ''}
                         </div>
@@ -1161,9 +1161,9 @@ export class PokerTable extends LitElement {
                     ` : ''}
                     ${st.stage === 'showdown' ? '' : html`
                         <div class="controls">
-                            <button class="act-btn act-fold" ?disabled=${!isHeroTurn} @click=${() => this._emitAction('fold')}>Fold</button>
+                            <button class="act-btn act-fold" ?disabled=${!isHeroTurn} @click=${() => this._emitAction('fold')}>${i18n.lang === 'es' ? 'Retirarse' : 'Fold'}</button>
                             <button class="act-btn act-check" ?disabled=${!isHeroTurn} @click=${() => this._emitAction(toCall > 0 ? 'call' : 'check')}>
-                                ${toCall > 0 ? `Call ${i18n.formatCurrency(toCall, this.currency)}` : 'Check'}
+                                ${toCall > 0 ? `${i18n.lang === 'es' ? 'Igualar' : 'Call'} ${i18n.formatCurrency(toCall, this.currency)}` : (i18n.lang === 'es' ? 'Pasar' : 'Check')}
                             </button>
                             <button class="act-btn act-raise" ?disabled=${!isHeroTurn} @click=${() => {
                                 const baseIncrement = st.min_raise || st.big_blind || st.ante || 1;
@@ -1172,7 +1172,7 @@ export class PokerTable extends LitElement {
                                 this.raiseAmount = Math.min(minR, maxR);
                                 this.showRaiseModal = true;
                             }}>
-                                Raise
+                                ${i18n.lang === 'es' ? 'Subir' : 'Raise'}
                             </button>
                         </div>
                     `}

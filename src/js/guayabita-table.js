@@ -274,6 +274,18 @@ export class GuayabitaTable extends LitElement {
         return Array.from({ length: 9 }, (_, i) => active.includes(i) ? html`<span class="pip"></span>` : html`<span></span>`);
     }
 
+    _formatLastMessage(msg) {
+        if (!msg || i18n.lang === 'es') return msg || '';
+        let out = msg
+            .replace(' Pozo vacío — ¡todos pusieron base!', " Empty pot — everyone ante'd up!")
+            .replace(/^(.+?) sacó (\d+) y pagó al pozo\./, '$1 rolled $2 and paid into the pot.')
+            .replace(/^(.+?) sacó (\d+)\./, '$1 rolled $2.')
+            .replace(/^(.+?) pasó\./, '$1 passed.')
+            .replace(/^(.+?) sacó (\d+) \(> (\d+)\) y GANÓ (\d+)!/, '$1 rolled $2 (> $3) and WON $4!')
+            .replace(/^(.+?) sacó (\d+) \(<= (\d+)\) y PERDIÓ (\d+)\./, '$1 rolled $2 (<= $3) and LOST $4.');
+        return out;
+    }
+
     render() {
         if (!this.gameState) return html``;
         const st = this.gameState;
@@ -293,7 +305,7 @@ export class GuayabitaTable extends LitElement {
             </div>
 
             <div class="felt">
-                <div class="pot-badge">POT: ${i18n.formatCurrency(st.pot || 0, this.currency)}</div>
+                <div class="pot-badge">${i18n.lang === 'es' ? 'BOTE' : 'POT'}: ${i18n.formatCurrency(st.pot || 0, this.currency)}</div>
                 <div class="die-scene ${this._bouncing ? 'bouncing' : ''}">
                     <div class="die-cube" style=${this._dieTransform(shownDie)}>
                         ${[1, 2, 3, 4, 5, 6].map((n) => html`
@@ -301,11 +313,11 @@ export class GuayabitaTable extends LitElement {
                         `)}
                     </div>
                 </div>
-                <div class="msg">${st.last_message || ''}</div>
+                <div class="msg">${this._formatLastMessage(st.last_message)}</div>
             </div>
 
             ${isMyTurn ? html`
-                <div class="msg" style="color:#fbbf24;font-weight:700;">Tu turno</div>
+                <div class="msg" style="color:#fbbf24;font-weight:700;">${i18n.lang === 'es' ? 'Tu turno' : 'Your turn'}</div>
                 <div class="controls">
                     ${st.phase === 'roll_first'
                         ? html`
@@ -315,7 +327,7 @@ export class GuayabitaTable extends LitElement {
                                 @pointerup=${() => this._releaseCharge()}
                                 @pointercancel=${() => this._releaseCharge()}
                                 @pointerleave=${() => { if (this._chargeTimer) this._releaseCharge(); }}
-                            >🎲 ${this._rollPower > 0 ? `Fuerza ${this._rollPower}%` : 'Lanzar Dado'}</button>
+                            >🎲 ${this._rollPower > 0 ? `${i18n.lang === 'es' ? 'Fuerza' : 'Power'} ${this._rollPower}%` : (i18n.lang === 'es' ? 'Lanzar Dado' : 'Roll Die')}</button>
                             ${this._rollPower > 0 ? html`
                                 <div class="power-track">
                                     <div class="power-fill" style="width:${this._rollPower}%;"></div>
@@ -341,7 +353,7 @@ export class GuayabitaTable extends LitElement {
                                     @pointerup=${() => this._releaseCharge()}
                                     @pointercancel=${() => this._releaseCharge()}
                                     @pointerleave=${() => { if (this._chargeTimer) this._releaseCharge(); }}
-                                >🎲 ${this._rollPower > 0 ? `Fuerza ${this._rollPower}%` : 'Lanzar Dado'}</button>
+                                >🎲 ${this._rollPower > 0 ? `${i18n.lang === 'es' ? 'Fuerza' : 'Power'} ${this._rollPower}%` : (i18n.lang === 'es' ? 'Lanzar Dado' : 'Roll Die')}</button>
                             </div>
                             ${this._rollPower > 0 ? html`
                                 <div class="power-track">
@@ -350,7 +362,7 @@ export class GuayabitaTable extends LitElement {
                             ` : ''}
                         `}
                 </div>
-            ` : html`<div class="msg" style="color:#94a3b8;">Turno de ${seats[st.turn]?.name || '...'}</div>`}
+            ` : html`<div class="msg" style="color:#94a3b8;">${i18n.lang === 'es' ? 'Turno de' : 'Turn:'} ${seats[st.turn]?.name || '...'}</div>`}
         `;
     }
 }
