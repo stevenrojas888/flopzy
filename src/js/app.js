@@ -458,6 +458,21 @@ export class PokerApp extends LitElement {
 
     async connectedCallback() {
         super.connectedCallback();
+        this._onVisibilityChange = () => {
+            if (document.visibilityState !== 'visible') return;
+            const tid = this.loungeData?.table_id;
+            if (!tid) return;
+            if (this.loungeData.is_admin) {
+                if (!rtcLounge._pollTimer) {
+                    this.loungeCode = tid;
+                    this.joinTable();
+                }
+            } else if (rtcLounge.hostDc?.readyState !== 'open' && !this.joiningTable) {
+                this.loungeCode = tid;
+                this.joinTable();
+            }
+        };
+        document.addEventListener('visibilitychange', this._onVisibilityChange);
         this._onPopState = () => {
             if (this.showOddsModal) {
                 this.showOddsModal = false;
@@ -784,7 +799,7 @@ export class PokerApp extends LitElement {
                         const jRes = await fetch('api/lounge.php?data=' + encodeURIComponent(JSON.stringify({
                             cmd: 'join',
                             table_id: tid,
-                            name: msg.name || 'Player',
+                            name: msg.playerName || msg.name || 'Player',
                             player_id: msg.player_id || guestId
                         })));
                         const jData = await jRes.json();
@@ -1697,6 +1712,9 @@ export class PokerApp extends LitElement {
         super.disconnectedCallback();
         if (this._onPopState) {
             window.removeEventListener('popstate', this._onPopState);
+        }
+        if (this._onVisibilityChange) {
+            document.removeEventListener('visibilitychange', this._onVisibilityChange);
         }
     }
 
