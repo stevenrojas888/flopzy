@@ -1011,10 +1011,30 @@ export class PokerTable extends LitElement {
                             </div>
                             <input
                                 type="number"
+                                inputmode="numeric"
                                 min=${Math.min(minR, maxR)}
                                 max=${maxR}
-                                .value=${String(this.raiseAmount)}
-                                @input=${(e) => { this.raiseAmount = Number(e.target.value); }}
+                                .value=${this.raiseAmount > 0 ? String(this.raiseAmount) : ''}
+                                @keydown=${(e) => {
+                                    if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault();
+                                }}
+                                @input=${(e) => {
+                                    const raw = e.target.value;
+                                    if (raw === '') {
+                                        this.raiseAmount = 0;
+                                        return;
+                                    }
+                                    let val = Math.floor(Number(raw));
+                                    if (Number.isNaN(val) || val < 0) val = 0;
+                                    if (val > maxR) val = maxR;
+                                    this.raiseAmount = val;
+                                    if (String(val) !== raw) e.target.value = String(val);
+                                }}
+                                @blur=${(e) => {
+                                    const clamped = Math.max(Math.min(minR, maxR), Math.min(maxR, Number(this.raiseAmount) || 0));
+                                    this.raiseAmount = clamped;
+                                    e.target.value = String(clamped);
+                                }}
                                 style="width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:#0f172a;color:#fff;font-size:1rem;box-sizing:border-box;margin-bottom:10px;"
                             />
                             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;">

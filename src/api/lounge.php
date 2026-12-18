@@ -9,10 +9,12 @@ if (function_exists('set_time_limit')) {
 require_once __DIR__ . '/../db/Database.php';
 require_once __DIR__ . '/../engine/PokerGame.php';
 require_once __DIR__ . '/../engine/GuayabitaGame.php';
+require_once __DIR__ . '/../engine/AmbiciosoGame.php';
 
 use PokerMaster\Db\Database;
 use PokerMaster\Engine\PokerGame;
 use PokerMaster\Engine\GuayabitaGame;
+use PokerMaster\Engine\AmbiciosoGame;
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -41,7 +43,8 @@ function handleLoungeRequest(): array
     if ($cmd === 'create') {
         $tableId = strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
         $adminToken = bin2hex(random_bytes(8));
-        $mode = ($body['mode'] ?? 'poker') === 'guayabita' ? 'guayabita' : 'poker';
+        $rawMode = (string) ($body['mode'] ?? 'poker');
+        $mode = in_array($rawMode, ['guayabita', 'ambicioso'], true) ? $rawMode : 'poker';
         $currency = (string) ($body['currency'] ?? 'COP');
         $adminName = trim((string) ($body['name'] ?? 'Admin')) ?: 'Admin';
         $baseBet = max(1, (float) ($body['base_bet'] ?? 100));
@@ -60,6 +63,9 @@ function handleLoungeRequest(): array
             'ante' => $ante,
             'penalty' => $penalty,
             'min_bet' => $minBet,
+            'dice_count' => (int) ($body['dice_count'] ?? 1) === 2 ? 2 : 1,
+            'target_points' => max(10, (int) ($body['target_points'] ?? 100)),
+            'two_dice_rule' => (string) ($body['two_dice_rule'] ?? 'classic'),
             'base_bet' => $ante > 0 ? $ante : 10,
             'game' => null,
         ];
@@ -185,6 +191,15 @@ function handleLoungeRequest(): array
         if ($state['mode'] === 'guayabita') {
             $g = GuayabitaGame::newGame($roster, (float) ($state['base_bet'] ?? 10), (float) ($state['penalty'] ?? 10), (float) ($state['min_bet'] ?? 10));
             $state['game'] = $g->getState();
+        } elseif ($state['mode'] === 'ambicioso') {
+            $g = AmbiciosoGame::newGame(
+                $roster,
+                (float) ($state['base_bet'] ?? 10),
+                (int) ($state['dice_count'] ?? 1),
+                (int) ($state['target_points'] ?? 100),
+                (string) ($state['two_dice_rule'] ?? 'classic')
+            );
+            $state['game'] = $g->getState();
         } else {
             $sb = (float) ($state['small_blind'] ?? 10);
             $bb = (float) ($state['big_blind'] ?? 20);
@@ -220,6 +235,13 @@ function handleLoungeRequest(): array
                 'roll' => $g->rollFirst($seatIdx),
                 'pass' => $g->passTurn($seatIdx),
                 'bet' => $g->betSecond($seatIdx, $amt),
+                default => ['ok' => false, 'error' => 'Unknown action'],
+            };
+        } elseif ($state['mode'] === 'ambicioso') {
+            $g = new AmbiciosoGame($state['game']);
+            $res = match ($act) {
+                'roll' => $g->roll($seatIdx),
+                'bank' => $g->bank($seatIdx),
                 default => ['ok' => false, 'error' => 'Unknown action'],
             };
         } else {

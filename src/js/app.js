@@ -4,6 +4,7 @@ import { sound } from './sound.js';
 import { rtcLounge } from './rtc-lounge.js';
 import './poker-table.js';
 import './guayabita-table.js';
+import './ambicioso-table.js';
 
 export class PokerApp extends LitElement {
     static properties = {
@@ -29,7 +30,9 @@ export class PokerApp extends LitElement {
         loungeAnte: { type: Number },
         showAdminPlayersModal: { type: Boolean },
         showSummaryModal: { type: Boolean },
-        timerPaused: { type: Boolean }
+        timerPaused: { type: Boolean },
+        hostDisconnected: { type: Boolean },
+        hostRejoinedNotice: { type: Boolean }
     };
 
     static styles = css`
@@ -445,6 +448,10 @@ export class PokerApp extends LitElement {
         this.guayabitaAnte = 10;
         this.guayabitaPenalty = 10;
         this.guayabitaMinBet = 10;
+        this.ambiciosoAnte = 10;
+        this.ambiciosoDiceCount = 1;
+        this.ambiciosoTargetPoints = 100;
+        this.ambiciosoTwoDiceRule = 'classic';
         this.showAdminPlayersModal = false;
         this.settings = {
             language: 'auto',
@@ -513,7 +520,8 @@ export class PokerApp extends LitElement {
                 this.loungeCode = sess.code;
                 this.loungePlayerId = sess.player_id;
                 this.loungeAdminToken = sess.admin_token || '';
-                this.activeTab = data.state?.mode === 'guayabita' ? 'guayabita' : 'lounge';
+                const m = data.state?.mode;
+                this.activeTab = m === 'guayabita' ? 'guayabita' : (m === 'ambicioso' ? 'ambicioso' : 'lounge');
             } else {
                 localStorage.removeItem('pm_active_session');
             }
@@ -783,9 +791,12 @@ export class PokerApp extends LitElement {
             base_bet: 100,
             small_blind: Math.max(0, Number(this.loungeSmallBlind) || 0),
             big_blind: Math.max(0, Number(this.loungeBigBlind) || 0),
-            ante: mode === 'guayabita' ? Math.max(1, Number(this.guayabitaAnte) || 10) : Math.max(0, Number(this.loungeAnte) || 0),
+            ante: mode === 'guayabita' ? Math.max(1, Number(this.guayabitaAnte) || 10) : (mode === 'ambicioso' ? Math.max(1, Number(this.ambiciosoAnte) || 10) : Math.max(0, Number(this.loungeAnte) || 0)),
             penalty: mode === 'guayabita' ? Math.max(1, Number(this.guayabitaPenalty) || 10) : 0,
-            min_bet: mode === 'guayabita' ? Math.max(1, Number(this.guayabitaMinBet) || 10) : 0
+            min_bet: mode === 'guayabita' ? Math.max(1, Number(this.guayabitaMinBet) || 10) : 0,
+            dice_count: mode === 'ambicioso' ? (Number(this.ambiciosoDiceCount) === 2 ? 2 : 1) : 1,
+            target_points: mode === 'ambicioso' ? Math.max(10, Number(this.ambiciosoTargetPoints) || 100) : 100,
+            two_dice_rule: mode === 'ambicioso' ? (this.ambiciosoTwoDiceRule || 'classic') : 'classic'
         });
         if (data?.ok && data.table_id) {
             rtcLounge.createRoom(
@@ -961,6 +972,33 @@ export class PokerApp extends LitElement {
                 return;
             }
         }
+        await this._connectAsGuest(code, savedPid);
+    }
+
+    _stopGuestReconnect() {
+        if (this._guestReconnectTimer) {
+            clearInterval(this._guestReconnectTimer);
+            this._guestReconnectTimer = null;
+        }
+        this._guestReconnecting = false;
+    }
+
+    _startGuestReconnect(code, savedPid) {
+        if (this._guestReconnectTimer) return;
+        this._guestReconnectTimer = setInterval(async () => {
+            if (!this.hostDisconnected || !this.loungeData || this._guestReconnecting) return;
+            this._guestReconnecting = true;
+            try {
+                await this._connectAsGuest(code, savedPid);
+            } catch (_) {
+                // Will retry on next interval
+            } finally {
+                this._guestReconnecting = false;
+            }
+        }, 3000);
+    }
+
+    async _connectAsGuest(code, savedPid) {
         await rtcLounge.joinRoom(
             code,
             this.loungeName || this.settings.username || 'Player',
@@ -984,6 +1022,8 @@ export class PokerApp extends LitElement {
                     this.joinError = '';
                     this.loungeData = data;
                 } else if (msg?.type === 'game_ended') {
+                    this._stopGuestReconnect();
+                    this.hostDisconnected = false;
                     if (this.loungeData && Array.isArray(msg.players)) {
                         this.loungeData = { ...this.loungeData, players: msg.players };
                     }
@@ -1014,16 +1054,28 @@ export class PokerApp extends LitElement {
             },
             (status) => {
                 if (status === 'connected') {
+                    const wasDisconnected = this.hostDisconnected;
+                    this.hostDisconnected = false;
+                    this._stopGuestReconnect();
+                    if (wasDisconnected) {
+                        this.hostRejoinedNotice = true;
+                        setTimeout(() => { this.hostRejoinedNotice = false; }, 3500);
+                    }
                     rtcLounge.sendToHost({
                         type: 'sync_req',
                         player_id: savedPid,
                         playerName: this.loungeName || this.settings.username || 'Player'
                     });
-                } else if (status === 'failed' || (status === 'disconnected' && !this.loungeData)) {
-                    this.joiningTable = false;
-                    this.joinError = i18n.lang === 'es'
-                        ? 'No se pudo conectar con la sala. Verifica que el anfitrión esté conectado.'
-                        : 'Could not connect to the table. Make sure the host is online.';
+                } else if (status === 'failed' || status === 'disconnected') {
+                    if (this.loungeData) {
+                        this.hostDisconnected = true;
+                        this._startGuestReconnect(code, savedPid);
+                    } else {
+                        this.joiningTable = false;
+                        this.joinError = i18n.lang === 'es'
+                            ? 'No se pudo conectar con la sala. Verifica que el anfitrión esté conectado.'
+                            : 'Could not connect to the table. Make sure the host is online.';
+                    }
                 }
             }
         );
@@ -1361,12 +1413,27 @@ export class PokerApp extends LitElement {
                                 </div>
                             ` : ''}
                         ` : ''}
+                        ${this._renderHostConnectionBanner()}
                         <guayabita-table
                             .gameState=${st.game}
                             .viewerSeat=${ld.viewer_seat}
                             .currency=${ld.currency}
                             @guayabita-action=${(e) => this.sendLoungeAction(e.detail.action, e.detail.amount)}>
                         </guayabita-table>
+                        ${this._renderSummaryModal(ld)}
+                    </div>
+                `;
+            }
+            if (st.mode === 'ambicioso') {
+                return html`
+                    <div style="width:100%;max-width:clamp(340px, 94vw, 760px);display:flex;flex-direction:column;gap:8px;height:100%;position:relative;">
+                        ${this._renderHostConnectionBanner()}
+                        <ambicioso-table
+                            .gameState=${st.game}
+                            .viewerSeat=${ld.viewer_seat}
+                            .currency=${ld.currency}
+                            @ambicioso-action=${(e) => this.sendLoungeAction(e.detail.action, 0)}>
+                        </ambicioso-table>
                         ${this._renderSummaryModal(ld)}
                     </div>
                 `;
@@ -1425,6 +1492,7 @@ export class PokerApp extends LitElement {
                             </div>
                         </div>
                     ` : ''}
+                    ${this._renderHostConnectionBanner()}
                     <poker-table
                         .gameState=${st.game}
                         .viewerSeat=${ld.viewer_seat}
@@ -1586,6 +1654,82 @@ export class PokerApp extends LitElement {
         `;
     }
 
+    renderAmbicioso() {
+        if (this.loungeData && this.loungeData.state?.mode === 'ambicioso') {
+            return this.renderLoungeActive();
+        }
+        const es = i18n.lang === 'es';
+        return html`
+            <div class="card">
+                <h2>${i18n.t('ambicioso.title')}</h2>
+                <p>
+                    ${(this.settings.username || '').trim()
+                        ? (() => {
+                            const u = this.settings.username.trim();
+                            const cap = u.charAt(0).toUpperCase() + u.slice(1);
+                            return html`<strong style="color:#34d399;">${es ? '¡Hola,' : 'Hello,'} ${cap}!</strong> `;
+                        })()
+                        : ''}
+                    ${i18n.t('ambicioso.description')}
+                </p>
+                ${!(this.settings.username || '').trim() ? html`
+                    <p style="color:#fbbf24;font-size:0.85rem;margin-bottom:10px;">⚠️ ${es ? 'Configura tu nombre de usuario en Opciones antes de crear o unirte.' : 'Set your username in Options before creating or joining.'}</p>
+                ` : ''}
+                <div style="display:flex;gap:8px;">
+                    <div class="field" style="flex:1;">
+                        <label>${es ? 'Entrada / Pozo' : 'Ante'}</label>
+                        <input type="number" min="1" .value=${String(this.ambiciosoAnte)} @input=${(e) => { this.ambiciosoAnte = Math.max(1, Number(e.target.value) || 10); }} placeholder="10" />
+                    </div>
+                    <div class="field" style="flex:1;">
+                        <label>${es ? 'Meta de puntos' : 'Target points'}</label>
+                        <input type="number" min="10" .value=${String(this.ambiciosoTargetPoints)} @input=${(e) => { this.ambiciosoTargetPoints = Math.max(10, Number(e.target.value) || 100); }} placeholder="100" />
+                    </div>
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <div class="field" style="flex:1;">
+                        <label>${es ? 'Cantidad de dados' : 'Dice count'}</label>
+                        <select .value=${String(this.ambiciosoDiceCount)} @change=${(e) => { this.ambiciosoDiceCount = Number(e.target.value) === 2 ? 2 : 1; }}>
+                            <option value="1">${es ? '1 Dado' : '1 Die'}</option>
+                            <option value="2">${es ? '2 Dados' : '2 Dice'}</option>
+                        </select>
+                    </div>
+                    ${this.ambiciosoDiceCount === 2 ? html`
+                        <div class="field" style="flex:1;">
+                            <label>${es ? 'Regla de 2 dados' : '2-Dice rule'}</label>
+                            <select .value=${this.ambiciosoTwoDiceRule} @change=${(e) => { this.ambiciosoTwoDiceRule = e.target.value; }}>
+                                <option value="classic">${es ? 'Clásica (1 pierde turno, 1-1 reinicia)' : 'Classic (1 busts turn, 1-1 resets)'}</option>
+                                <option value="standard">${es ? 'Estándar (cualquier 1 pierde turno)' : 'Standard (any 1 busts turn)'}</option>
+                                <option value="soft">${es ? 'Suave (solo 1-1 pierde turno)' : 'Soft (only 1-1 busts turn)'}</option>
+                            </select>
+                        </div>
+                    ` : ''}
+                </div>
+                <div class="actions">
+                    <button class="primary" ?disabled=${!(this.settings.username || '').trim()} @click=${() => this.createTable('ambicioso')}>
+                        ${i18n.t('ambicioso.create_table')}
+                    </button>
+                </div>
+                <div class="field" style="margin-top:16px;">
+                    <label>${es ? 'Código de Mesa (mayús. o minús.)' : 'Table Code (case-insensitive)'}</label>
+                    <input type="text" .value=${this.loungeCode} @input=${(e) => { this.loungeCode = e.target.value; }} placeholder="${es ? 'Ej: A1B2C3 o a1b2c3' : 'e.g. A1B2C3 or a1b2c3'}" />
+                </div>
+                <div class="actions">
+                    <button class="secondary" ?disabled=${!(this.settings.username || '').trim()} @click=${this.joinTable}>${i18n.t('lounge.join_table')}</button>
+                </div>
+                ${this.joiningTable ? html`
+                    <div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(59,130,246,0.16);border:1px solid rgba(59,130,246,0.4);color:#93c5fd;font-size:0.85rem;font-weight:600;text-align:center;">
+                        ⏳ ${es ? 'Intentando unirse a la partida...' : 'Joining table...'}
+                    </div>
+                ` : ''}
+                ${this.joinError ? html`
+                    <div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.4);color:#fca5a5;font-size:0.84rem;text-align:center;">
+                        ${this.joinError}
+                    </div>
+                ` : ''}
+            </div>
+        `;
+    }
+
     renderGuayabita() {
         if (this.loungeData && this.loungeData.state?.mode === 'guayabita') {
             return this.renderLoungeActive();
@@ -1697,7 +1841,28 @@ export class PokerApp extends LitElement {
         this.activeTab = 'menu';
     }
 
+    _renderHostConnectionBanner() {
+        if (this.hostDisconnected) {
+            return html`
+                <div style="background:rgba(245,158,11,0.18);border:1px solid #f59e0b;color:#fde68a;padding:8px 12px;border-radius:10px;margin:0 0 8px 0;font-size:0.85rem;font-weight:700;text-align:center;">
+                    ⏳ ${i18n.lang === 'es' ? 'El anfitrión se desconectó. Esperando a que regrese...' : 'Host disconnected. Waiting for host to return...'}
+                </div>
+            `;
+        }
+        if (this.hostRejoinedNotice) {
+            return html`
+                <div style="background:rgba(16,185,129,0.2);border:1px solid #10b981;color:#a7f3d0;padding:8px 12px;border-radius:10px;margin:0 0 8px 0;font-size:0.85rem;font-weight:700;text-align:center;">
+                    ✅ ${i18n.lang === 'es' ? 'El anfitrión ha regresado. ¡Partida reanudada!' : 'Host is back. Game resumed!'}
+                </div>
+            `;
+        }
+        return '';
+    }
+
     _resetLoungeSession() {
+        this._stopGuestReconnect();
+        this.hostDisconnected = false;
+        this.hostRejoinedNotice = false;
         this.loungeData = null;
         this.loungeCode = '';
         this.joiningTable = false;
@@ -1842,6 +2007,10 @@ export class PokerApp extends LitElement {
         this.guayabitaAnte = 10;
         this.guayabitaPenalty = 10;
         this.guayabitaMinBet = 10;
+        this.ambiciosoAnte = 10;
+        this.ambiciosoDiceCount = 1;
+        this.ambiciosoTargetPoints = 100;
+        this.ambiciosoTwoDiceRule = 'classic';
         this.showAdminPlayersModal = false;
         }
     }
@@ -2082,6 +2251,10 @@ export class PokerApp extends LitElement {
         this.guayabitaAnte = 10;
         this.guayabitaPenalty = 10;
         this.guayabitaMinBet = 10;
+        this.ambiciosoAnte = 10;
+        this.ambiciosoDiceCount = 1;
+        this.ambiciosoTargetPoints = 100;
+        this.ambiciosoTwoDiceRule = 'classic';
         this.showAdminPlayersModal = false;
         }
     }
@@ -2215,6 +2388,7 @@ export class PokerApp extends LitElement {
                         </div>
                     ` : ''}
 
+                    ${this._renderHostConnectionBanner()}
                     <poker-table
                         .gameState=${this.trainingState}
                         .viewerSeat=${0}
@@ -2373,6 +2547,14 @@ export class PokerApp extends LitElement {
                         </span>
                     </button>
 
+                    <button class="game-btn guayabita" @click=${() => { this.activeTab = 'ambicioso'; }}>
+                        <span class="btn-icon">🔥</span>
+                        <div class="btn-text">
+                            <span class="btn-title">${i18n.t('ambicioso.title')}</span>
+                            <span class="btn-sub">${i18n.t('ambicioso.subtitle')}</span>
+                        </div>
+                    </button>
+
                     <button class="game-btn options" @click=${() => { this.activeTab = 'options'; }}>
                         <span class="btn-icon">⚙️</span>
                         <span class="btn-text">
@@ -2440,6 +2622,7 @@ export class PokerApp extends LitElement {
                     <main class="${this.activeTab === 'training' || this.activeTab === 'lounge' ? 'table-view' : ''}">
                         ${this.activeTab === 'lounge' ? this.renderLounge() : ''}
                         ${this.activeTab === 'guayabita' ? this.renderGuayabita() : ''}
+                        ${this.activeTab === 'ambicioso' ? this.renderAmbicioso() : ''}
                         ${this.activeTab === 'training' ? this.renderTraining() : ''}
                         ${this.activeTab === 'options' ? this.renderSettings() : ''}
                     </main>

@@ -23,6 +23,12 @@
     "create_table": "Create Guayabita Table",
     "status": "Coming in Phase 3 — Shares Lounge chips & Admin."
   },
+  "ambicioso": {
+    "title": "Greedy Dice",
+    "subtitle": "Stack points without rolling 1",
+    "description": "Roll to stack points in your turn and bank to secure them. Roll a 1 and lose the turn.",
+    "create_table": "Create Greedy Dice Table"
+  },
   "training": {
     "title": "AI Trainer",
     "description": "Practice 1-on-1 or multi-seat against AI using your own API key (BYOK) with probability tables.",

@@ -182,6 +182,71 @@ export class GuayabitaTable extends LitElement {
             font-size: 0.95rem;
             box-sizing: border-box;
         }
+
+        .psych-banner {
+            margin-top: 6px;
+            padding: 14px 16px;
+            border-radius: 16px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            position: relative;
+            overflow: hidden;
+            animation: psych-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .psych-banner.win {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(245, 158, 11, 0.28) 100%);
+            border: 1.5px solid rgba(251, 191, 36, 0.7);
+            box-shadow: 0 0 22px rgba(251, 191, 36, 0.25), inset 0 0 14px rgba(16, 185, 129, 0.2);
+        }
+
+        .psych-banner.lose {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.22) 0%, rgba(127, 29, 29, 0.3) 100%);
+            border: 1.5px solid rgba(248, 113, 113, 0.55);
+            box-shadow: 0 0 18px rgba(220, 38, 38, 0.2);
+            animation: psych-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+        }
+
+        .psych-banner.penalty {
+            background: linear-gradient(135deg, rgba(234, 88, 12, 0.25) 0%, rgba(153, 27, 27, 0.3) 100%);
+            border: 1.5px solid rgba(251, 146, 60, 0.6);
+            box-shadow: 0 0 18px rgba(234, 88, 12, 0.22);
+            animation: psych-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+        }
+
+        .psych-title {
+            font-size: 1.05rem;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        .psych-banner.win .psych-title { color: #fde68a; text-shadow: 0 0 10px rgba(251, 191, 36, 0.5); }
+        .psych-banner.lose .psych-title { color: #fca5a5; }
+        .psych-banner.penalty .psych-title { color: #fdba74; }
+
+        .psych-sub {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            line-height: 1.3;
+        }
+
+        @keyframes psych-pop {
+            0% { transform: scale(0.88); opacity: 0; }
+            60% { transform: scale(1.04); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes psych-shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
     `;
 
     constructor() {
@@ -286,6 +351,50 @@ export class GuayabitaTable extends LitElement {
         return out;
     }
 
+    _getPsychFeedback(msg) {
+        if (!msg) return null;
+        const es = i18n.lang === 'es';
+        const pick = (arr) => arr[msg.length % arr.length];
+
+        if (msg.includes('GANÓ')) {
+            return {
+                type: 'win',
+                title: pick(es
+                    ? ['🔥 ¡BRUTAL! ¡GANASTE!', '💎 ¡ORO PURO! ¡ES TUYO!', '🏆 ¡IMPARABLE! ¡QUÉ TIRO!']
+                    : ['🔥 BRUTAL! YOU WON!', '💎 PURE GOLD! IT\'S YOURS!', '🏆 UNSTOPPABLE ROLL!']),
+                sub: pick(es
+                    ? ['El dado está caliente. ¡No sueltes la racha ahora!', '¡Así se cobra! El pozo te respeta.', 'Pura adrenalina. ¡Ve por más en el siguiente tiro!']
+                    : ['The die is hot. Don\'t break the streak now!', 'That\'s how you cash in! The pot respects you.', 'Pure adrenaline. Go get even more next roll!'])
+            };
+        }
+
+        if (msg.includes('PERDIÓ')) {
+            return {
+                type: 'lose',
+                title: pick(es
+                    ? ['⚡ ¡CASI! A UN PELO...', '😤 ¡UF, DOLIÓ! REVANCHA YA', '🎯 ¡ESTUVISTE CERCA!']
+                    : ['⚡ SO CLOSE! ALMOST HAD IT...', '😤 OUCH! REMATCH NOW', '🎯 RIGHT ON THE EDGE!']),
+                sub: pick(es
+                    ? ['Ese pozo sigue ahí esperando. ¡El próximo tiro es tuyo!', 'No te quedes con las ganas, ¡la suerte cambia en un segundo!', 'El que no arriesga no gana. ¡A recuperarlo!']
+                    : ['That pot is still waiting. Next roll is yours!', 'Don\'t walk away now, luck flips in a second!', 'No risk, no reward. Win it back!'])
+            };
+        }
+
+        if (msg.includes('pagó al pozo')) {
+            return {
+                type: 'penalty',
+                title: pick(es
+                    ? ['💀 ¡CASTIGO! PEAJE AL POZO', '🔥 ¡1 O 6! TRAMPA DEL DADO', '⚠️ ¡MULTA DIRECTA!']
+                    : ['💀 PENALTY! POT TAX', '🔥 1 OR 6! DICE TRAP', '⚠️ STRAIGHT TO THE POT!']),
+                sub: pick(es
+                    ? ['El dado te cobró peaje. ¡Desquítate en la siguiente ronda!', 'Más grande se pone el pozo para cuando lo ganes. ¡Sigue!', 'Un tropiezo no es caída. ¡Ese bote va a ser tuyo!']
+                    : ['The die charged you a toll. Get revenge next round!', 'The pot just got juicier for when you win it. Keep going!', 'Just a bump in the road. That pot will be yours!'])
+            };
+        }
+
+        return null;
+    }
+
     render() {
         if (!this.gameState) return html``;
         const st = this.gameState;
@@ -337,10 +446,33 @@ export class GuayabitaTable extends LitElement {
                         : html`
                             <input
                                 type="number"
+                                inputmode="numeric"
                                 min=${st.min_bet || st.base_bet || 10}
                                 max=${Math.min(me?.chips || 0, st.pot || 0)}
-                                .value=${String(this.betAmount)}
-                                @input=${(e) => { this.betAmount = Number(e.target.value); }}
+                                .value=${this.betAmount > 0 ? String(this.betAmount) : ''}
+                                @keydown=${(e) => {
+                                    if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault();
+                                }}
+                                @input=${(e) => {
+                                    const maxBet = Math.max(0, Math.min(me?.chips || 0, st.pot || 0));
+                                    const raw = e.target.value;
+                                    if (raw === '') {
+                                        this.betAmount = 0;
+                                        return;
+                                    }
+                                    let val = Math.floor(Number(raw));
+                                    if (Number.isNaN(val) || val < 0) val = 0;
+                                    if (val > maxBet) val = maxBet;
+                                    this.betAmount = val;
+                                    if (String(val) !== raw) e.target.value = String(val);
+                                }}
+                                @blur=${(e) => {
+                                    const minBet = st.min_bet || st.base_bet || 10;
+                                    const maxBet = Math.max(0, Math.min(me?.chips || 0, st.pot || 0));
+                                    const clamped = Math.max(Math.min(minBet, maxBet), Math.min(maxBet, Number(this.betAmount) || 0));
+                                    this.betAmount = clamped;
+                                    e.target.value = String(clamped);
+                                }}
                             />
                             <div class="btn-row">
                                 <button class="btn-allin" @click=${() => {
@@ -363,6 +495,17 @@ export class GuayabitaTable extends LitElement {
                         `}
                 </div>
             ` : html`<div class="msg" style="color:#94a3b8;">${i18n.lang === 'es' ? 'Turno de' : 'Turn:'} ${seats[st.turn]?.name || '...'}</div>`}
+
+            ${(() => {
+                const psych = this._getPsychFeedback(st.last_message);
+                if (!psych) return '';
+                return html`
+                    <div class="psych-banner ${psych.type}">
+                        <div class="psych-title">${psych.title}</div>
+                        <div class="psych-sub">${psych.sub}</div>
+                    </div>
+                `;
+            })()}
         `;
     }
 }

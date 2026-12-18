@@ -23,6 +23,12 @@
     "create_table": "Crear Mesa de Guayabita",
     "status": "Disponible en Fase 3 — Comparte fichas y Admin del Salón."
   },
+  "ambicioso": {
+    "title": "El Ambicioso",
+    "subtitle": "Acumula puntos sin sacar 1",
+    "description": "Lanza el dado para sumar puntos en tu turno y plántate para asegurarlos. Si sacas 1, pierdes lo del turno.",
+    "create_table": "Crear Mesa de Ambicioso"
+  },
   "training": {
     "title": "Entrenador con IA",
     "description": "Practica contra asientos de IA usando tu propia API Key (BYOK) con tabla de probabilidades.",
