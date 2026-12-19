@@ -1440,7 +1440,7 @@ extension String {
 
 struct KieSecrets {
     static let isEncrypted = true
-    static let aesKeyHex = "7229efbaa2ce0284f0f90a72260e9e5442c369fc583fb6c7532ac2f84f259932"
+    static let aesKeyHex = "495710833fa1694542a1e2d67f669058972164bfe81945235282d1264bbbda36"
 }
 
 

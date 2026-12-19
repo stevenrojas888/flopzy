@@ -1425,8 +1425,56 @@ export class PokerApp extends LitElement {
                 `;
             }
             if (st.mode === 'ambicioso') {
+                const seats = st.game?.seats || [];
                 return html`
-                    <div style="width:100%;max-width:clamp(340px, 94vw, 760px);display:flex;flex-direction:column;gap:8px;height:100%;position:relative;">
+                    <div style="width:100%;max-width:clamp(340px, 94vw, 760px);display:flex;flex-direction:column;gap:8px;position:relative;">
+                        ${ld.is_admin ? html`
+                            <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+                                <button class="back-btn" style="padding:5px 10px;font-size:0.75rem;" @click=${() => this._toggleTimerPause()}>
+                                    ${this.timerPaused ? (i18n.lang === 'es' ? '▶ Reanudar Timer' : '▶ Resume Timer') : (i18n.lang === 'es' ? '⏸ Pausar Timer' : '⏸ Pause Timer')}
+                                </button>
+                                <button class="back-btn" style="padding:5px 10px;font-size:0.75rem;" @click=${() => this._endLoungeGame()}>
+                                    🏁 ${i18n.lang === 'es' ? 'Terminar / Resumen' : 'End / Summary'}
+                                </button>
+                                <button class="secondary" style="padding:5px 10px;font-size:0.75rem;" @click=${() => {
+                                    this._showGuayabitaRefill = !this._showGuayabitaRefill;
+                                    this.requestUpdate();
+                                }}>💰 Refill</button>
+                                ${st.game?.phase === 'finished' ? html`
+                                    <button class="primary" style="padding:5px 10px;font-size:0.75rem;" @click=${() => this.startLoungeGame()}>
+                                        🔄 ${i18n.lang === 'es' ? 'Nueva Partida' : 'New Match'}
+                                    </button>
+                                ` : ''}
+                            </div>
+                            ${this._showGuayabitaRefill ? html`
+                                <div class="card" style="padding:10px;border:1px solid #f59e0b;">
+                                    <div style="font-size:0.8rem;font-weight:700;color:#fbbf24;margin-bottom:6px;">
+                                        ${i18n.lang === 'es' ? 'Refill de Participantes' : 'Participant Refill'}
+                                    </div>
+                                    ${seats.map((s) => html`
+                                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font-size:0.8rem;">
+                                            <span><strong>${s.name}</strong> (${i18n.formatCurrency(s.chips)})</span>
+                                            <div style="display:flex;gap:4px;align-items:center;">
+                                                <input
+                                                    type="number"
+                                                    min="1"
+                                                    id="refill-${s.id}"
+                                                    value="1000"
+                                                    style="width:76px;padding:4px 6px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(15,23,42,0.7);color:#fff;font-size:0.75rem;"
+                                                />
+                                                <button class="primary" style="padding:4px 8px;font-size:0.75rem;" @click=${(e) => {
+                                                    const val = Number(e.currentTarget.previousElementSibling?.value || 1000);
+                                                    this.assignChips(s.id, val, 'add');
+                                                }}>+</button>
+                                                ${String(s.id) !== String(ld.player_id) ? html`
+                                                    <button class="back-btn" style="padding:4px 8px;font-size:0.75rem;border-color:#ef4444;color:#fca5a5;" @click=${() => this._kickPlayer(s.id)}>🚫</button>
+                                                ` : ''}
+                                            </div>
+                                        </div>
+                                    `)}
+                                </div>
+                            ` : ''}
+                        ` : ''}
                         ${this._renderHostConnectionBanner()}
                         <ambicioso-table
                             .gameState=${st.game}
@@ -1572,7 +1620,7 @@ export class PokerApp extends LitElement {
     }
 
     renderLounge() {
-        if (this.loungeData) {
+        if (this.loungeData && (!this.loungeData.state?.mode || this.loungeData.state?.mode === 'poker')) {
             return this.renderLoungeActive();
         }
         return html`
@@ -1726,6 +1774,31 @@ export class PokerApp extends LitElement {
                         ${this.joinError}
                     </div>
                 ` : ''}
+                ${(() => {
+                    const recents = this._getRecentTables().filter((t) => t.mode === 'ambicioso');
+                    if (!recents.length) return '';
+                    return html`
+                        <div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.1);">
+                            <div style="font-size:0.82rem;font-weight:700;margin-bottom:8px;opacity:0.85;">
+                                🕒 ${es ? 'Partidas vigentes' : 'Active tables'}
+                            </div>
+                            <div style="display:flex;flex-direction:column;gap:6px;">
+                                ${recents.map((t) => html`
+                                    <div style="display:flex;align-items:center;gap:6px;">
+                                        <button class="secondary" style="flex:1;justify-content:space-between;display:flex;padding:8px 10px;font-size:0.82rem;" ?disabled=${!(this.settings.username || '').trim()} @click=${() => {
+                                            this.loungeCode = t.table_id;
+                                            this.joinTable();
+                                        }}>
+                                            <span><strong>${t.table_id}</strong> (${i18n.t('ambicioso.title')})</span>
+                                            <span>${es ? 'Entrar' : 'Join'} →</span>
+                                        </button>
+                                        <button class="secondary" style="padding:8px 10px;font-size:0.8rem;" title="${es ? 'Quitar de la lista' : 'Remove'}" @click=${() => this._removeRecentTable(t.table_id)}>✕</button>
+                                    </div>
+                                `)}
+                            </div>
+                        </div>
+                    `;
+                })()}
             </div>
         `;
     }

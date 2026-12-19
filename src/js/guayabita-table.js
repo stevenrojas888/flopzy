@@ -353,6 +353,8 @@ export class GuayabitaTable extends LitElement {
 
     _getPsychFeedback(msg) {
         if (!msg) return null;
+        const myName = this.gameState?.seats?.[this.viewerSeat]?.name;
+        if (!myName || !msg.startsWith(myName + ' ')) return null;
         const es = i18n.lang === 'es';
         const pick = (arr) => arr[msg.length % arr.length];
 

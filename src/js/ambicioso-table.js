@@ -305,8 +305,10 @@ export class AmbiciosoTable extends LitElement {
     }
 
     _dieTransform(val, idx) {
+        const ev = this.gameState?.last_event;
+        const isRollEvent = ev === 'roll' || ev === 'bust_turn' || ev === 'bust_all';
         const key = `${(this.gameState?.last_dice || []).join(',')}-${this.gameState?.last_message || ''}`;
-        if (idx === 0 && key !== this._lastDieKey) {
+        if (idx === 0 && isRollEvent && key !== this._lastDieKey) {
             this._lastDieKey = key;
             const turns = this._pendingPower ? Math.max(1, Math.round((this._pendingPower / 100) * 4)) : 2;
             this._pendingPower = 0;
@@ -355,6 +357,8 @@ export class AmbiciosoTable extends LitElement {
     _getPsychFeedback(st) {
         const ev = st.last_event;
         const msg = st.last_message || '';
+        const myName = st.seats?.[this.viewerSeat]?.name;
+        if (!myName || !msg.startsWith(myName + ' ')) return null;
         const es = i18n.lang === 'es';
         const pick = (arr) => arr[msg.length % arr.length];
 
