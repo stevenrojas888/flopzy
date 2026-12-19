@@ -196,23 +196,27 @@ export class PokerApp extends LitElement {
         .menu-stack {
             width: 100%;
             max-width: 340px;
+            max-height: 100%;
+            overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: clamp(8px, 1.6vh, 14px);
+            padding-bottom: 4px;
         }
 
         .game-btn {
             width: 100%;
             border: none;
             border-radius: 16px;
-            padding: 16px 20px;
+            padding: clamp(11px, 2vh, 16px) 18px;
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: clamp(10px, 2vw, 14px);
             text-align: left;
             cursor: pointer;
             transition: transform 0.12s ease, filter 0.12s ease;
             position: relative;
+            flex-shrink: 0;
         }
 
         .game-btn:active {
@@ -1386,8 +1390,11 @@ export class PokerApp extends LitElement {
                             </div>
                             ${this._showGuayabitaRefill ? html`
                                 <div class="card" style="padding:10px;border:1px solid #f59e0b;">
-                                    <div style="font-size:0.8rem;font-weight:700;color:#fbbf24;margin-bottom:6px;">
-                                        ${i18n.lang === 'es' ? 'Refill de Participantes' : 'Participant Refill'}
+                                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                                        <span style="font-size:0.8rem;font-weight:700;color:#fbbf24;">
+                                            ${i18n.lang === 'es' ? 'Refill de Participantes' : 'Participant Refill'}
+                                        </span>
+                                        <button class="secondary" style="padding:2px 8px;font-size:0.75rem;" @click=${() => { this._showGuayabitaRefill = false; this.requestUpdate(); }}>✕</button>
                                     </div>
                                     ${seats.map((s) => html`
                                         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font-size:0.8rem;">
@@ -1448,8 +1455,11 @@ export class PokerApp extends LitElement {
                             </div>
                             ${this._showGuayabitaRefill ? html`
                                 <div class="card" style="padding:10px;border:1px solid #f59e0b;">
-                                    <div style="font-size:0.8rem;font-weight:700;color:#fbbf24;margin-bottom:6px;">
-                                        ${i18n.lang === 'es' ? 'Refill de Participantes' : 'Participant Refill'}
+                                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                                        <span style="font-size:0.8rem;font-weight:700;color:#fbbf24;">
+                                            ${i18n.lang === 'es' ? 'Refill de Participantes' : 'Participant Refill'}
+                                        </span>
+                                        <button class="secondary" style="padding:2px 8px;font-size:0.75rem;" @click=${() => { this._showGuayabitaRefill = false; this.requestUpdate(); }}>✕</button>
                                     </div>
                                     ${seats.map((s) => html`
                                         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font-size:0.8rem;">

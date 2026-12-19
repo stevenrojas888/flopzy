@@ -192,9 +192,18 @@ function handleLoungeRequest(): array
             $g = GuayabitaGame::newGame($roster, (float) ($state['base_bet'] ?? 10), (float) ($state['penalty'] ?? 10), (float) ($state['min_bet'] ?? 10));
             $state['game'] = $g->getState();
         } elseif ($state['mode'] === 'ambicioso') {
+            $baseBet = (float) ($state['base_bet'] ?? 10);
+            foreach ($roster as $p) {
+                if ((float) $p['chips'] < $baseBet) {
+                    return [
+                        'ok' => false,
+                        'error' => "{$p['name']} necesita al menos {$baseBet} fichas para cubrir la entrada (tiene {$p['chips']}). Agrega fichas con Refill antes de iniciar."
+                    ];
+                }
+            }
             $g = AmbiciosoGame::newGame(
                 $roster,
-                (float) ($state['base_bet'] ?? 10),
+                $baseBet,
                 (int) ($state['dice_count'] ?? 1),
                 (int) ($state['target_points'] ?? 100),
                 (string) ($state['two_dice_rule'] ?? 'classic')

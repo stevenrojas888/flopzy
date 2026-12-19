@@ -219,15 +219,15 @@ export class AmbiciosoTable extends LitElement {
         }
 
         .psych-banner.win {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(245, 158, 11, 0.28) 100%);
-            border: 1.5px solid rgba(251, 191, 36, 0.7);
-            box-shadow: 0 0 22px rgba(251, 191, 36, 0.25), inset 0 0 14px rgba(16, 185, 129, 0.2);
+            background: linear-gradient(135deg, rgba(6, 78, 59, 0.95) 0%, rgba(120, 53, 15, 0.95) 100%);
+            border: 1.5px solid rgba(251, 191, 36, 0.85);
+            box-shadow: 0 6px 22px rgba(251, 191, 36, 0.28), inset 0 0 14px rgba(16, 185, 129, 0.2);
         }
 
         .psych-banner.lose {
-            background: linear-gradient(135deg, rgba(220, 38, 38, 0.22) 0%, rgba(127, 29, 29, 0.3) 100%);
-            border: 1.5px solid rgba(248, 113, 113, 0.55);
-            box-shadow: 0 0 18px rgba(220, 38, 38, 0.2);
+            background: linear-gradient(135deg, rgba(69, 10, 10, 0.95) 0%, rgba(127, 29, 29, 0.95) 100%);
+            border: 1.5px solid rgba(248, 113, 113, 0.75);
+            box-shadow: 0 6px 18px rgba(220, 38, 38, 0.25);
             animation: psych-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
         }
 
@@ -307,7 +307,7 @@ export class AmbiciosoTable extends LitElement {
     _dieTransform(val, idx) {
         const ev = this.gameState?.last_event;
         const isRollEvent = ev === 'roll' || ev === 'bust_turn' || ev === 'bust_all';
-        const key = `${(this.gameState?.last_dice || []).join(',')}-${this.gameState?.last_message || ''}`;
+        const key = `${(this.gameState?.last_dice || []).join(',')}-${this.gameState?.turn}-${this.gameState?.turn_points}-${this.gameState?.last_message || ''}`;
         if (idx === 0 && isRollEvent && key !== this._lastDieKey) {
             this._lastDieKey = key;
             const turns = this._pendingPower ? Math.max(1, Math.round((this._pendingPower / 100) * 4)) : 2;
@@ -435,8 +435,8 @@ export class AmbiciosoTable extends LitElement {
             </div>
 
             ${st.phase === 'finished' ? html`
-                <div class="msg" style="color:#fde68a;font-weight:800;">
-                    ${i18n.lang === 'es' ? 'Partida finalizada' : 'Match finished'}
+                <div class="msg" style="color:#fde68a;font-weight:800;background:rgba(15,23,42,0.9);border:1px solid rgba(251,191,36,0.6);padding:8px 14px;border-radius:12px;">
+                    🏁 ${i18n.lang === 'es' ? 'Partida finalizada' : 'Match finished'}
                 </div>
             ` : isMyTurn ? html`
                 <div class="msg" style="color:#fbbf24;font-weight:700;">

@@ -197,22 +197,22 @@ export class GuayabitaTable extends LitElement {
         }
 
         .psych-banner.win {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(245, 158, 11, 0.28) 100%);
-            border: 1.5px solid rgba(251, 191, 36, 0.7);
-            box-shadow: 0 0 22px rgba(251, 191, 36, 0.25), inset 0 0 14px rgba(16, 185, 129, 0.2);
+            background: linear-gradient(135deg, rgba(6, 78, 59, 0.95) 0%, rgba(120, 53, 15, 0.95) 100%);
+            border: 1.5px solid rgba(251, 191, 36, 0.85);
+            box-shadow: 0 6px 22px rgba(251, 191, 36, 0.28), inset 0 0 14px rgba(16, 185, 129, 0.2);
         }
 
         .psych-banner.lose {
-            background: linear-gradient(135deg, rgba(220, 38, 38, 0.22) 0%, rgba(127, 29, 29, 0.3) 100%);
-            border: 1.5px solid rgba(248, 113, 113, 0.55);
-            box-shadow: 0 0 18px rgba(220, 38, 38, 0.2);
+            background: linear-gradient(135deg, rgba(69, 10, 10, 0.95) 0%, rgba(127, 29, 29, 0.95) 100%);
+            border: 1.5px solid rgba(248, 113, 113, 0.75);
+            box-shadow: 0 6px 18px rgba(220, 38, 38, 0.25);
             animation: psych-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
         }
 
         .psych-banner.penalty {
-            background: linear-gradient(135deg, rgba(234, 88, 12, 0.25) 0%, rgba(153, 27, 27, 0.3) 100%);
-            border: 1.5px solid rgba(251, 146, 60, 0.6);
-            box-shadow: 0 0 18px rgba(234, 88, 12, 0.22);
+            background: linear-gradient(135deg, rgba(67, 20, 7, 0.95) 0%, rgba(124, 45, 18, 0.95) 100%);
+            border: 1.5px solid rgba(251, 146, 60, 0.8);
+            box-shadow: 0 6px 18px rgba(234, 88, 12, 0.25);
             animation: psych-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
         }
 
